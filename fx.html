@@ -192,13 +192,83 @@
             margin-left: 12px;
             color: #1a1a1b;
         }
+
+        .app-container {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 32px;
+            width: 100%;
+            max-width: 1100px;
+            margin: 0 auto;
+            align-items: flex-start;
+        }
+
+        .left-column {
+            /* Grid handles width */
+        }
+
+        .right-column {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .right-column .card {
+            padding: 16px;
+        }
+
+        .right-column h2 {
+            margin-bottom: 12px;
+            padding-bottom: 8px;
+            font-size: 1.1rem;
+        }
+
+        .right-column .calc-btn {
+            padding: 10px 0;
+            font-size: 0.95rem;
+        }
+
+        .right-column #calc-display {
+            padding: 10px 12px;
+            font-size: 1.3rem;
+            margin-bottom: 12px;
+        }
+
+        .right-column input[type="number"],
+        .right-column select,
+        .right-column span {
+            padding: 8px !important;
+            font-size: 0.9rem !important;
+            height: 38px !important;
+        }
+
+        .right-column span,
+        .right-column select {
+            width: 75px !important;
+        }
+
+        .right-column label {
+            margin-bottom: 4px;
+        }
+
+        @media (max-width: 900px) {
+            .app-container {
+                grid-template-columns: 1fr;
+                gap: 24px;
+            }
+            .right-column {
+                display: grid;
+                grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+                gap: 16px;
+            }
+        }
     </style>
 </head>
 
 <body>
 
-    <div style="display: flex; flex-wrap: wrap; gap: 32px; width: 100%; max-width: 1100px; margin: 0 auto; align-items: flex-start;">
-        <div class="card" style="flex: 2 1 0; min-width: 320px;">
+    <div class="app-container">
+        <div class="card left-column">
             <h2>Lot Size Calculator</h2>
             <div class="group">
                 <label>Account Balance ($)</label>
@@ -271,7 +341,37 @@
                 </div>
             </div>
         </div>
-        <div style="flex: 1 1 280px; min-width: 280px; max-width: 350px; display: flex; flex-direction: column; gap: 24px;">
+        <div class="right-column">
+            <div class="card" style="display: flex; flex-direction: column;">
+                <h2 style="margin-bottom: 16px;">Currency Converter</h2>
+                <div style="display: flex; flex-direction: column; gap: 12px;">
+                    <div style="display: flex; flex-direction: column; gap: 10px;">
+                        <div>
+                            <label>From Currency</label>
+                            <div style="display: flex; gap: 8px; align-items: center;">
+                                <span style="border: 1px solid #ccd0d4; border-radius: 8px; padding: 12px; font-weight: bold; width: 85px; font-size: 1rem; box-sizing: border-box; background-color: #f8f9fa; display: inline-block; text-align: center;">USD</span>
+                                <input type="number" id="convert-from-input" value="100" oninput="doConversion(true)" style="flex: 1;">
+                            </div>
+                        </div>
+                        <div>
+                            <label>To Currency</label>
+                            <div style="display: flex; gap: 8px; align-items: center;">
+                                <select id="convert-to-currency" onchange="onTargetCurrencyChange()" style="border: 1px solid #ccd0d4; border-radius: 8px; padding: 12px; font-weight: bold; width: 85px; font-size: 1rem; box-sizing: border-box; background-color: #fff; cursor: pointer; outline: none;">
+                                    <option value="PHP" selected>PHP</option>
+                                    <option value="EUR">EUR</option>
+                                    <option value="GBP">GBP</option>
+                                    <option value="JPY">JPY</option>
+                                    <option value="CAD">CAD</option>
+                                    <option value="CHF">CHF</option>
+                                    <option value="AUD">AUD</option>
+                                </select>
+                                <input type="number" id="convert-to-input" oninput="doConversion(false)" style="flex: 1;">
+                            </div>
+                        </div>
+                    </div>
+                    <div id="conv-status" style="font-size:0.75rem; color:#aaa; text-align: center;">Fetching live rate...</div>
+                </div>
+            </div>
             <div class="card" id="calc-card" tabindex="0" style="display: flex; flex-direction: column; align-items: center; outline: none;">
             <h2>Calculator</h2>
             <div id="calc-display" style="width: 100%; background: #f8f9fa; border-radius: 8px; padding: 18px 12px; font-size: 1.5rem; text-align: right; margin-bottom: 18px; min-height: 36px; box-sizing: border-box; word-break: break-all;">0</div>
@@ -296,12 +396,24 @@
             </div>
         </div>
         <div class="card" style="">
-            <h2 style="margin-bottom: 16px;">Market Clocks</h2>
-            <div id="market-times" style="display: flex; flex-direction: column; gap: 12px;">
-                <div><span class="clock-label">New York</span><span class="clock-time" id="clock-ny">--:--:--</span></div>
-                <div><span class="clock-label">London</span><span class="clock-time" id="clock-london">--:--:--</span></div>
-                <div><span class="clock-label">Tokyo</span><span class="clock-time" id="clock-tokyo">--:--:--</span></div>
-                <div><span class="clock-label">Sydney</span><span class="clock-time" id="clock-sydney">--:--:--</span></div>
+            <h2 style="margin-bottom: 12px; padding-bottom: 8px;">Market Clocks</h2>
+            <div id="market-times" style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px; text-align: center;">
+                <div style="background: #f8f9fa; padding: 6px; border-radius: 8px; border: 1px solid #f0f0f0;">
+                    <div style="font-size: 0.75rem; font-weight: bold; color: #555; text-transform: uppercase;">New York</div>
+                    <div class="clock-time" id="clock-ny" style="margin-left: 0; font-size: 0.95rem; font-weight: bold;">--:--:--</div>
+                </div>
+                <div style="background: #f8f9fa; padding: 6px; border-radius: 8px; border: 1px solid #f0f0f0;">
+                    <div style="font-size: 0.75rem; font-weight: bold; color: #555; text-transform: uppercase;">London</div>
+                    <div class="clock-time" id="clock-london" style="margin-left: 0; font-size: 0.95rem; font-weight: bold;">--:--:--</div>
+                </div>
+                <div style="background: #f8f9fa; padding: 6px; border-radius: 8px; border: 1px solid #f0f0f0;">
+                    <div style="font-size: 0.75rem; font-weight: bold; color: #555; text-transform: uppercase;">Tokyo</div>
+                    <div class="clock-time" id="clock-tokyo" style="margin-left: 0; font-size: 0.95rem; font-weight: bold;">--:--:--</div>
+                </div>
+                <div style="background: #f8f9fa; padding: 6px; border-radius: 8px; border: 1px solid #f0f0f0;">
+                    <div style="font-size: 0.75rem; font-weight: bold; color: #555; text-transform: uppercase;">Sydney</div>
+                    <div class="clock-time" id="clock-sydney" style="margin-left: 0; font-size: 0.95rem; font-weight: bold;">--:--:--</div>
+                </div>
             </div>
         </div>
 
@@ -433,13 +545,66 @@
         }
         calculate();
 
+        // Currency converter logic
+        let exchangeRates = {
+            PHP: 61.67,
+            EUR: 0.92,
+            GBP: 0.79,
+            JPY: 155.0,
+            CAD: 1.37,
+            CHF: 0.89,
+            AUD: 1.50
+        };
+        let ratesAreLive = false;
+        let ratesFailed = false;
+
+        function doConversion(isLeftInput) {
+            const leftInput = document.getElementById('convert-from-input');
+            const rightInput = document.getElementById('convert-to-input');
+            const targetCurrency = document.getElementById('convert-to-currency').value;
+            const rate = exchangeRates[targetCurrency] || 1;
+
+            if (isLeftInput) {
+                const leftVal = parseFloat(leftInput.value);
+                rightInput.value = isNaN(leftVal) ? '' : (leftVal * rate).toFixed(2);
+            } else {
+                const rightVal = parseFloat(rightInput.value);
+                leftInput.value = isNaN(rightVal) ? '' : (rightVal / rate).toFixed(2);
+            }
+        }
+
+        function onTargetCurrencyChange() {
+            doConversion(true);
+            updateConvStatus();
+        }
+
+        function updateConvStatus() {
+            const targetCurrency = document.getElementById('convert-to-currency').value;
+            const rate = exchangeRates[targetCurrency] || 1;
+            const convStatus = document.getElementById('conv-status');
+            if (ratesAreLive) {
+                convStatus.textContent = `1 USD = ${rate.toFixed(4)} ${targetCurrency} (live)`;
+                convStatus.style.color = '#10b981';
+            } else if (ratesFailed) {
+                convStatus.textContent = `1 USD = ${rate.toFixed(2)} ${targetCurrency} (offline)`;
+                convStatus.style.color = '#e11d48';
+            } else {
+                convStatus.textContent = `1 USD = ${rate.toFixed(2)} ${targetCurrency}`;
+                convStatus.style.color = '#aaa';
+            }
+        }
+
+        // Initialize conversion
+        doConversion(true);
+        updateConvStatus();
+
         async function fetchLiveRates() {
             const status = document.getElementById('rates-status');
             try {
-                const res = await fetch('https://api.frankfurter.app/latest?from=USD&to=CAD,CHF,JPY');
+                const res = await fetch('https://api.frankfurter.app/latest?from=USD&to=CAD,CHF,JPY,PHP,EUR,GBP,AUD');
                 if (!res.ok) throw new Error('Network error');
                 const data = await res.json();
-                const { CAD, CHF, JPY } = data.rates;
+                const { CAD, CHF, JPY, PHP, EUR, GBP, AUD } = data.rates;
 
                 const jpyPip = 1000 / JPY;
                 const cadPip = 10 / CAD;
@@ -459,10 +624,25 @@
 
                 status.textContent = `Live rates loaded (${data.date}) — JPY, CAD, CHF pip values updated`;
                 status.style.color = '#10b981';
+
+                // Update converter rates
+                if (PHP) exchangeRates.PHP = PHP;
+                if (EUR) exchangeRates.EUR = EUR;
+                if (GBP) exchangeRates.GBP = GBP;
+                if (JPY) exchangeRates.JPY = JPY;
+                if (CAD) exchangeRates.CAD = CAD;
+                if (CHF) exchangeRates.CHF = CHF;
+                if (AUD) exchangeRates.AUD = AUD;
+
+                ratesAreLive = true;
+                updateConvStatus();
+                doConversion(true);
                 calculate();
             } catch (e) {
                 status.textContent = 'Live rates unavailable — using static estimates';
                 status.style.color = '#e11d48';
+                ratesFailed = true;
+                updateConvStatus();
             }
         }
         fetchLiveRates();
