@@ -557,6 +557,7 @@
         };
         let ratesAreLive = false;
         let ratesFailed = false;
+        let ratesDate = '';
 
         function doConversion(isLeftInput) {
             const leftInput = document.getElementById('convert-from-input');
@@ -582,16 +583,15 @@
             const targetCurrency = document.getElementById('convert-to-currency').value;
             const rate = exchangeRates[targetCurrency] || 1;
             const convStatus = document.getElementById('conv-status');
-            if (ratesAreLive) {
-                convStatus.textContent = `1 USD = ${rate.toFixed(4)} ${targetCurrency} (live)`;
-                convStatus.style.color = '#10b981';
-            } else if (ratesFailed) {
-                convStatus.textContent = `1 USD = ${rate.toFixed(2)} ${targetCurrency} (offline)`;
-                convStatus.style.color = '#e11d48';
+            
+            let statusText = `1 USD = ${rate.toFixed(4)} ${targetCurrency}`;
+            if (ratesAreLive && ratesDate) {
+                statusText += ` • Updated: ${ratesDate}`;
             } else {
-                convStatus.textContent = `1 USD = ${rate.toFixed(2)} ${targetCurrency}`;
-                convStatus.style.color = '#aaa';
+                statusText = `1 USD = ${rate.toFixed(2)} ${targetCurrency}`;
             }
+            convStatus.textContent = statusText;
+            convStatus.style.color = '#aaa';
         }
 
         // Initialize conversion
@@ -635,6 +635,7 @@
                 if (AUD) exchangeRates.AUD = AUD;
 
                 ratesAreLive = true;
+                ratesDate = data.date;
                 updateConvStatus();
                 doConversion(true);
                 calculate();
