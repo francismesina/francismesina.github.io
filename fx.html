@@ -601,7 +601,7 @@
         async function fetchLiveRates() {
             const status = document.getElementById('rates-status');
             try {
-                const res = await fetch('https://api.frankfurter.app/latest?from=USD&to=CAD,CHF,JPY,PHP,EUR,GBP,AUD');
+                const res = await fetch('https://api.frankfurter.dev/v1/latest?from=USD&to=CAD,CHF,JPY,PHP,EUR,GBP,AUD');
                 if (!res.ok) throw new Error('Network error');
                 const data = await res.json();
                 const { CAD, CHF, JPY, PHP, EUR, GBP, AUD } = data.rates;
